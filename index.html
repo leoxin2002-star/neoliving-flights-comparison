@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BNE → TAO Flight Comparison — Leo</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3250;
+    --text: #e8eaf6;
+    --muted: #7b80a8;
+    --green: #22c55e;
+    --green-bg: #14281e;
+    --green-border: #1a5c35;
+    --yellow: #f59e0b;
+    --yellow-bg: #2a2010;
+    --yellow-border: #7a5010;
+    --orange: #f97316;
+    --orange-bg: #2a1a08;
+    --orange-border: #8a4010;
+    --red: #ef4444;
+    --red-bg: #2a0f0f;
+    --red-border: #7a2020;
+    --blue: #60a5fa;
+    --purple: #a78bfa;
+    --gold: #fbbf24;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .header h1 span {
+    color: var(--blue);
+  }
+
+  .header p {
+    color: var(--muted);
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  /* BEST DEAL BOX */
+  .best-deal {
+    background: linear-gradient(135deg, #0d2b1a, #12233a);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .best-deal::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(34,197,94,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .best-deal-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green);
+    color: #000;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  .best-deal h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+
+  .best-deal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .best-deal-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .best-deal-card .label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+  }
+
+  .best-deal-card .value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .best-deal-card .value.price {
+    color: var(--green);
+    font-size: 20px;
+  }
+
+  .savings-note {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #86efac;
+    background: rgba(34,197,94,0.1);
+    border-radius: 8px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--green);
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* MATRIX TABLE */
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title .badge {
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 400;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+  }
+
+  thead th {
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 10px 14px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  thead th.row-header {
+    text-align: left;
+    min-width: 160px;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: filter 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { filter: brightness(1.15); }
+
+  tbody td {
+    padding: 9px 14px;
+    text-align: center;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  tbody td.row-header {
+    text-align: left;
+    font-weight: 600;
+    padding-left: 16px;
+  }
+
+  /* ROW TIER COLORS */
+  tr.tier-cheap {
+    background: var(--green-bg);
+  }
+  tr.tier-cheap td.row-header { color: var(--green); }
+
+  tr.tier-moderate {
+    background: var(--yellow-bg);
+  }
+  tr.tier-moderate td.row-header { color: var(--yellow); }
+
+  tr.tier-expensive {
+    background: var(--red-bg);
+  }
+  tr.tier-expensive td.row-header { color: var(--red); }
+
+  tr.tier-post {
+    background: var(--orange-bg);
+  }
+  tr.tier-post td.row-header { color: var(--orange); }
+
+  /* CELL COLORS */
+  .cell-cheap { color: var(--green); font-weight: 600; }
+  .cell-moderate { color: var(--yellow); font-weight: 600; }
+  .cell-expensive { color: var(--orange); font-weight: 600; }
+  .cell-peak { color: var(--red); font-weight: 700; }
+  .cell-best {
+    background: rgba(34,197,94,0.2);
+    border: 1px solid var(--green);
+    border-radius: 6px;
+    color: var(--green);
+    font-weight: 800;
+  }
+
+  /* STAR */
+  .star { color: var(--gold); margin-right: 4px; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .disclaimer strong { color: var(--text); }
+
+  /* BOOKING BUTTONS */
+  .booking-section {
+    margin-bottom: 24px;
+  }
+
+  .booking-section h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 16px;
+  }
+
+  .kayak-links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .kayak-link-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+    background: var(--surface2);
+    color: var(--text);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kayak-link-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+
+  .kayak-link-btn:active { transform: translateY(0); }
+
+  .kayak-link-btn.recommended {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: var(--green);
+  }
+
+  .kayak-link-btn.recommended:hover {
+    border-color: var(--green);
+    box-shadow: 0 6px 20px rgba(34,197,94,0.25);
+  }
+
+  .kayak-link-btn.standard {
+    border-color: var(--border);
+  }
+
+  .kayak-link-btn.standard:hover {
+    border-color: #ff690f;
+    box-shadow: 0 6px 20px rgba(255,105,15,0.2);
+  }
+
+  .kayak-link-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .kayak-link-info {
+    flex: 1;
+  }
+
+  .kayak-link-dates {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .kayak-link-meta {
+    font-size: 11px;
+    opacity: 0.7;
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  .kayak-link-badge {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--green);
+    color: #000;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .kayak-link-arrow {
+    font-size: 16px;
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  .btn-icon { font-size: 18px; }
+
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .header h1 { font-size: 20px; }
+    .best-deal { padding: 16px; }
+    .best-deal h2 { font-size: 17px; }
+    .btn { min-width: 130px; font-size: 13px; padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>✈️ <span>BNE → TAO</span> Flight Comparison</h1>
+  <p>Brisbane → Qingdao · 1 Traveller · Estimated Prices (AUD) · March–April 2026</p>
+</div>
+
+<!-- BEST DEAL BOX -->
+<div class="best-deal">
+  <div class="best-deal-label">🏆 Best Deal</div>
+  <h2>Depart Mar 29–30 · Return Apr 13–14</h2>
+  <div class="best-deal-grid">
+    <div class="best-deal-card">
+      <div class="label">✈️ Outbound (BNE→TAO)</div>
+      <div class="value">Mar 29 or 30</div>
+    </div>
+    <div class="best-deal-card">
+      <div class="label">🔄 Return (TAO→BNE)</div>
+      <div class="value">Apr 13 or 14</div>
+    </div>
+    <div class="best-deal-card">
+      <div class="label">💰 Estimated Total</div>
+      <div class="value price">~$900–1,100</div>
+    </div>
+    <div class="best-deal-card">
+      <div class="label">🗓️ Trip Length</div>
+      <div class="value">14–16 days</div>
+    </div>
+  </div>
+  <div class="savings-note">
+    💡 <strong>Estimated saving vs Qingming peak (Apr 4–6 depart):</strong> ~$600–1,000 AUD per person. Late March departure avoids both the outbound price spike and the return holiday rush.
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Cheap — Late March (~$800–1,200)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div> Moderate — Early April (~$1,200–1,800)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> Moderate-High — Post Qingming (~$1,200–1,500)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Peak — Qingming Festival (~$1,800–2,500)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green); border: 2px solid #fff"></div> ⭐ Best value cell</div>
+</div>
+
+<!-- OUTBOUND TABLE -->
+<div class="section-title">
+  Outbound Fares: BNE → TAO <span class="badge">estimated one-way per person</span>
+</div>
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th class="row-header">Departure Date</th>
+        <th>Est. One-Way</th>
+        <th>Season</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="tier-cheap">
+        <td class="row-header"><span class="star">⭐</span>Sat 28 Mar</td>
+        <td class="cell-cheap">~$350–500</td>
+        <td>🟢 Cheapest</td>
+        <td>Long weekend window — great availability</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header"><span class="star">⭐</span>Sun 29 Mar</td>
+        <td class="cell-best">~$350–500</td>
+        <td>🟢 Cheapest</td>
+        <td>Best value day — fly before crowds</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header"><span class="star">⭐</span>Mon 30 Mar</td>
+        <td class="cell-best">~$370–520</td>
+        <td>🟢 Cheapest</td>
+        <td>Still cheap — Monday flights often have seats</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header">Tue 31 Mar</td>
+        <td class="cell-cheap">~$400–600</td>
+        <td>🟢 Cheap</td>
+        <td>Last cheap departure before April</td>
+      </tr>
+      <tr class="tier-moderate">
+        <td class="row-header">Wed 1 Apr</td>
+        <td class="cell-moderate">~$500–700</td>
+        <td>🟡 Moderate</td>
+        <td>Prices begin to climb</td>
+      </tr>
+      <tr class="tier-moderate">
+        <td class="row-header">Thu 2 Apr</td>
+        <td class="cell-moderate">~$600–800</td>
+        <td>🟡 Moderate</td>
+        <td>2 days before Qingming — demand rising</td>
+      </tr>
+      <tr class="tier-expensive">
+        <td class="row-header">Fri 3 Apr</td>
+        <td class="cell-expensive">~$800–1,000</td>
+        <td>🔴 High</td>
+        <td>Pre-Qingming surge — avoid if possible</td>
+      </tr>
+      <tr class="tier-expensive">
+        <td class="row-header">Sat 4 Apr 🎑</td>
+        <td class="cell-peak">~$1,000–1,400</td>
+        <td>🔴 Peak</td>
+        <td>Qingming Festival begins — busiest travel day</td>
+      </tr>
+      <tr class="tier-expensive">
+        <td class="row-header">Sun 5 Apr 🎑</td>
+        <td class="cell-peak">~$900–1,200</td>
+        <td>🔴 Peak</td>
+        <td>Qingming holiday — high demand</td>
+      </tr>
+      <tr class="tier-expensive">
+        <td class="row-header">Mon 6 Apr 🎑</td>
+        <td class="cell-peak">~$800–1,100</td>
+        <td>🔴 Peak</td>
+        <td>Last Qingming day — still very busy</td>
+      </tr>
+      <tr class="tier-post">
+        <td class="row-header">Tue 7 Apr</td>
+        <td class="cell-moderate">~$550–750</td>
+        <td>🟠 Post-peak</td>
+        <td>Holiday ends — prices dropping</td>
+      </tr>
+      <tr class="tier-post">
+        <td class="row-header">Wed 8 Apr</td>
+        <td class="cell-moderate">~$500–700</td>
+        <td>🟠 Post-peak</td>
+        <td>Returns to moderate — good option</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- RETURN TABLE -->
+<div class="section-title">
+  Return Fares: TAO → BNE <span class="badge">estimated one-way per person</span>
+</div>
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th class="row-header">Return Date</th>
+        <th>Est. One-Way</th>
+        <th>Season</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="tier-cheap">
+        <td class="row-header">Tue 8 Apr</td>
+        <td class="cell-cheap">~$300–400</td>
+        <td>🟢 Cheap</td>
+        <td>During Qingming — outbound crush, return easy</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header">Wed 9 Apr</td>
+        <td class="cell-cheap">~$300–420</td>
+        <td>🟢 Cheap</td>
+        <td>Good return option — low traffic</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header">Thu 10 Apr</td>
+        <td class="cell-cheap">~$300–420</td>
+        <td>🟢 Cheap</td>
+        <td>Quiet return window</td>
+      </tr>
+      <tr class="tier-moderate">
+        <td class="row-header">Fri 11 Apr</td>
+        <td class="cell-moderate">~$400–500</td>
+        <td>🟡 Moderate</td>
+        <td>Weekend return — slightly higher</td>
+      </tr>
+      <tr class="tier-moderate">
+        <td class="row-header">Sat 12 Apr</td>
+        <td class="cell-moderate">~$400–520</td>
+        <td>🟡 Moderate</td>
+        <td>Saturday returns — popular day</td>
+      </tr>
+      <tr class="tier-moderate">
+        <td class="row-header">Sun 13 Apr</td>
+        <td class="cell-moderate">~$420–540</td>
+        <td>🟡 Moderate</td>
+        <td>Post-holiday return traffic increasing</td>
+      </tr>
+      <tr class="tier-moderate">
+        <td class="row-header">Mon 14 Apr</td>
+        <td class="cell-moderate">~$400–520</td>
+        <td>🟡 Moderate</td>
+        <td>Prices ease slightly — good value</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header">Tue 15 Apr</td>
+        <td class="cell-cheap">~$350–450</td>
+        <td>🟢 Cheap</td>
+        <td>Mid-week — prices drop again</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header">Wed 16 Apr</td>
+        <td class="cell-cheap">~$350–450</td>
+        <td>🟢 Cheap</td>
+        <td>Good option if you want extra time</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- COMBINED ESTIMATES MATRIX -->
+<div class="section-title">
+  Combined Estimates: Total Round Trip (BNE ↔ TAO) <span class="badge">outbound + return · 1 person</span>
+</div>
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th class="row-header">Depart → Return</th>
+        <th>Total Est.</th>
+        <th>Trip Days</th>
+        <th>Verdict</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="tier-cheap">
+        <td class="row-header"><span class="star">⭐</span>Mar 29 → Apr 13</td>
+        <td class="cell-best">~$770–1,040</td>
+        <td>15 days</td>
+        <td>🏆 Best overall value</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header"><span class="star">⭐</span>Mar 30 → Apr 14</td>
+        <td class="cell-best">~$770–1,040</td>
+        <td>15 days</td>
+        <td>🏆 Tied for best value</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header"><span class="star">⭐</span>Mar 28 → Apr 13</td>
+        <td class="cell-cheap">~$770–1,040</td>
+        <td>16 days</td>
+        <td>🟢 Great — longest trip option</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header">Mar 31 → Apr 10</td>
+        <td class="cell-cheap">~$700–1,020</td>
+        <td>10 days</td>
+        <td>🟢 Cheap, shorter trip</td>
+      </tr>
+      <tr class="tier-cheap">
+        <td class="row-header">Mar 30 → Apr 10</td>
+        <td class="cell-cheap">~$670–940</td>
+        <td>11 days</td>
+        <td>🟢 Very cheap combo</td>
+      </tr>
+      <tr class="tier-moderate">
+        <td class="row-header">Apr 1 → Apr 11</td>
+        <td class="cell-moderate">~$900–1,200</td>
+        <td>10 days</td>
+        <td>🟡 Moderate — reasonable</td>
+      </tr>
+      <tr class="tier-moderate">
+        <td class="row-header">Apr 2 → Apr 12</td>
+        <td class="cell-moderate">~$1,000–1,320</td>
+        <td>10 days</td>
+        <td>🟡 Moderate — acceptable</td>
+      </tr>
+      <tr class="tier-moderate">
+        <td class="row-header">Apr 1 → Apr 14</td>
+        <td class="cell-moderate">~$900–1,220</td>
+        <td>13 days</td>
+        <td>🟡 Good length, moderate price</td>
+      </tr>
+      <tr class="tier-expensive">
+        <td class="row-header">Apr 3 → Apr 12</td>
+        <td class="cell-expensive">~$1,200–1,520</td>
+        <td>9 days</td>
+        <td>🔴 Avoid — pre-Qingming premium</td>
+      </tr>
+      <tr class="tier-expensive">
+        <td class="row-header">Apr 4 → Apr 13</td>
+        <td class="cell-peak">~$1,420–1,940</td>
+        <td>9 days</td>
+        <td>🔴 Expensive — Qingming peak</td>
+      </tr>
+      <tr class="tier-expensive">
+        <td class="row-header">Apr 5 → Apr 13</td>
+        <td class="cell-peak">~$1,320–1,740</td>
+        <td>8 days</td>
+        <td>🔴 Peak pricing — avoid</td>
+      </tr>
+      <tr class="tier-expensive">
+        <td class="row-header">Apr 6 → Apr 14</td>
+        <td class="cell-peak">~$1,200–1,620</td>
+        <td>8 days</td>
+        <td>🔴 Expensive + short trip</td>
+      </tr>
+      <tr class="tier-post">
+        <td class="row-header">Apr 7 → Apr 15</td>
+        <td class="cell-moderate">~$900–1,200</td>
+        <td>8 days</td>
+        <td>🟠 Post-peak — okay option</td>
+      </tr>
+      <tr class="tier-post">
+        <td class="row-header">Apr 8 → Apr 16</td>
+        <td class="cell-moderate">~$850–1,150</td>
+        <td>8 days</td>
+        <td>🟠 Post-peak — decent value</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  ⚠️ <strong>Prices are estimates only</strong> — based on seasonal demand patterns for BNE→TAO routes. Actual fares vary by airline, booking time, and availability. Verify on Kayak, Trip.com or Google Flights before booking.<br><br>
+  🎑 <strong>Qingming Festival (Tomb-Sweeping Day) runs April 4–6, 2026</strong> — one of China's busiest domestic travel periods. International routes into major Chinese cities experience significant price increases in the 3–5 days before the holiday. Returning from China during this window is generally cheaper as most travellers are going <em>to</em> their hometowns, not back to Australia.
+</div>
+
+<!-- BOOKING LINKS -->
+<div class="booking-section">
+  <h3>🔗 Search on Kayak — Click to Open with Dates Pre-filled</h3>
+  <div class="kayak-links-grid">
+
+    <!-- RECOMMENDED: Mar 29–31 departures -->
+    <a class="kayak-link-btn recommended"
+       href="https://www.kayak.com.au/flights/BNE-TAO/2026-03-29/2026-04-13?sort=price_a"
+       target="_blank" rel="noopener">
+      <span class="kayak-link-icon">✈️</span>
+      <div class="kayak-link-info">
+        <div class="kayak-link-dates">Mar 29 → Apr 13</div>
+        <div class="kayak-link-meta">15 days · ~$770–1,040 est.</div>
+      </div>
+      <span class="kayak-link-badge">🏆 Best</span>
+      <span class="kayak-link-arrow">→</span>
+    </a>
+
+    <a class="kayak-link-btn recommended"
+       href="https://www.kayak.com.au/flights/BNE-TAO/2026-03-30/2026-04-13?sort=price_a"
+       target="_blank" rel="noopener">
+      <span class="kayak-link-icon">✈️</span>
+      <div class="kayak-link-info">
+        <div class="kayak-link-dates">Mar 30 → Apr 13</div>
+        <div class="kayak-link-meta">14 days · ~$790–1,060 est.</div>
+      </div>
+      <span class="kayak-link-badge">🏆 Best</span>
+      <span class="kayak-link-arrow">→</span>
+    </a>
+
+    <a class="kayak-link-btn recommended"
+       href="https://www.kayak.com.au/flights/BNE-TAO/2026-03-31/2026-04-12?sort=price_a"
+       target="_blank" rel="noopener">
+      <span class="kayak-link-icon">✈️</span>
+      <div class="kayak-link-info">
+        <div class="kayak-link-dates">Mar 31 → Apr 12</div>
+        <div class="kayak-link-meta">12 days · ~$800–1,120 est.</div>
+      </div>
+      <span class="kayak-link-badge">✅ Cheap</span>
+      <span class="kayak-link-arrow">→</span>
+    </a>
+
+    <!-- Standard options -->
+    <a class="kayak-link-btn standard"
+       href="https://www.kayak.com.au/flights/BNE-TAO/2026-04-01/2026-04-12?sort=price_a"
+       target="_blank" rel="noopener">
+      <span class="kayak-link-icon">✈️</span>
+      <div class="kayak-link-info">
+        <div class="kayak-link-dates">Apr 1 → Apr 12</div>
+        <div class="kayak-link-meta">11 days · ~$900–1,220 est.</div>
+      </div>
+      <span class="kayak-link-arrow">→</span>
+    </a>
+
+    <a class="kayak-link-btn standard"
+       href="https://www.kayak.com.au/flights/BNE-TAO/2026-04-02/2026-04-12?sort=price_a"
+       target="_blank" rel="noopener">
+      <span class="kayak-link-icon">✈️</span>
+      <div class="kayak-link-info">
+        <div class="kayak-link-dates">Apr 2 → Apr 12</div>
+        <div class="kayak-link-meta">10 days · ~$1,000–1,320 est.</div>
+      </div>
+      <span class="kayak-link-arrow">→</span>
+    </a>
+
+    <a class="kayak-link-btn standard"
+       href="https://www.kayak.com.au/flights/BNE-TAO/2026-04-03/2026-04-12?sort=price_a"
+       target="_blank" rel="noopener">
+      <span class="kayak-link-icon">✈️</span>
+      <div class="kayak-link-info">
+        <div class="kayak-link-dates">Apr 3 → Apr 12</div>
+        <div class="kayak-link-meta">9 days · ~$1,200–1,520 est.</div>
+      </div>
+      <span class="kayak-link-arrow">→</span>
+    </a>
+
+    <a class="kayak-link-btn standard"
+       href="https://www.kayak.com.au/flights/BNE-TAO/2026-04-03/2026-04-14?sort=price_a"
+       target="_blank" rel="noopener">
+      <span class="kayak-link-icon">✈️</span>
+      <div class="kayak-link-info">
+        <div class="kayak-link-dates">Apr 3 → Apr 14</div>
+        <div class="kayak-link-meta">11 days · ~$1,200–1,540 est.</div>
+      </div>
+      <span class="kayak-link-arrow">→</span>
+    </a>
+
+    <a class="kayak-link-btn standard"
+       href="https://www.kayak.com.au/flights/BNE-TAO/2026-04-05/2026-04-14?sort=price_a"
+       target="_blank" rel="noopener">
+      <span class="kayak-link-icon">✈️</span>
+      <div class="kayak-link-info">
+        <div class="kayak-link-dates">Apr 5 → Apr 14</div>
+        <div class="kayak-link-meta">9 days · ~$1,320–1,740 est.</div>
+      </div>
+      <span class="kayak-link-arrow">→</span>
+    </a>
+
+    <a class="kayak-link-btn standard"
+       href="https://www.kayak.com.au/flights/BNE-TAO/2026-04-06/2026-04-15?sort=price_a"
+       target="_blank" rel="noopener">
+      <span class="kayak-link-icon">✈️</span>
+      <div class="kayak-link-info">
+        <div class="kayak-link-dates">Apr 6 → Apr 15</div>
+        <div class="kayak-link-meta">9 days · ~$1,200–1,620 est.</div>
+      </div>
+      <span class="kayak-link-arrow">→</span>
+    </a>
+
+  </div>
+</div>
+
+<div class="footer">
+  Built for Leo · Neo Living Australia · Prices estimated — not guaranteed · Last updated March 2026
+</div>
+
+</body>
+</html>
